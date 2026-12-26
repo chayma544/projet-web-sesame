@@ -1,56 +1,123 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Study &amp; Task Assistant</title>
+  <title>StudyFlow - Study &amp; Task Assistant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="style.css" rel="stylesheet">
 </head>
 <body>
-  <main class="container py-5" style="max-width: 720px;">
-
-    <h1 class="display-5 fw-bold mb-2">Study &amp; <span class="mark-word">task</span> assistant</h1>
-    <p class="text-body-secondary mb-4">Record a voice note to create a task, or upload a course PDF to get notes and a quiz.</p>
-
-    <div class="mb-4">
-      <label for="url" class="form-label fw-semibold">Your n8n webhook URL</label>
-      <input id="url" type="url" class="form-control" placeholder="https://your-n8n-domain.com/webhook-test/web-bot">
-      <div class="form-text">Use the <code>webhook-test</code> URL while building and <code>webhook</code> once the workflow is active. The URL is saved in this browser.</div>
+  <nav class="navbar navbar-dark app-nav sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#"><i class="bi bi-mortarboard-fill me-2 text-warning"></i>StudyFlow</a>
+      <div class="d-flex gap-2">
+        <button id="themeBtn" type="button" class="btn btn-outline-light btn-sm" aria-label="Toggle dark mode"></button>
+        <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="offcanvas" data-bs-target="#settings"><i class="bi bi-gear me-1"></i>Settings</button>
+      </div>
     </div>
+  </nav>
 
-    <ul class="nav nav-tabs" id="tabs" role="tablist">
-      <li class="nav-item" role="presentation">
-        <button class="nav-link active" id="t-voice" data-bs-toggle="tab" data-bs-target="#p-voice" type="button" role="tab" aria-controls="p-voice" aria-selected="true">Voice note</button>
-      </li>
-      <li class="nav-item" role="presentation">
-        <button class="nav-link" id="t-doc" data-bs-toggle="tab" data-bs-target="#p-doc" type="button" role="tab" aria-controls="p-doc" aria-selected="false">Course PDF</button>
-      </li>
-    </ul>
+  <header class="hero text-white">
+    <div class="container py-5">
+      <h1 class="display-4 fw-bold mb-3">Turn your voice and your courses into <span class="mark-word">action</span>.</h1>
+      <p class="lead mb-4 hero-text">Record a voice note to create a task, or upload a course PDF to get clear notes and an interactive quiz, powered by AI and n8n.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="chip"><i class="bi bi-mic me-1"></i>Voice to task</span>
+        <span class="chip"><i class="bi bi-journal-text me-1"></i>AI study notes</span>
+        <span class="chip"><i class="bi bi-patch-question me-1"></i>Interactive quizzes</span>
+      </div>
+    </div>
+  </header>
 
-    <div class="tab-content border border-top-0 rounded-bottom p-4 bg-body">
-
-      <div class="tab-pane fade show active" id="p-voice" role="tabpanel" aria-labelledby="t-voice" tabindex="0">
-        <div class="d-flex align-items-center gap-3 mb-3">
-          <button id="rec" type="button" class="rec-btn" aria-label="Start recording"></button>
-          <span id="timer" class="fs-3 fw-bold">0:00</span>
-        </div>
-        <audio id="player" class="w-100 mb-3" controls hidden></audio>
-        <label for="audioFile" class="form-label text-body-secondary">Or upload an audio file</label>
-        <input type="file" id="audioFile" class="form-control" accept="audio/*">
-        <button id="sendVoice" type="button" class="btn btn-dark mt-3" disabled>Create task</button>
+  <main class="container pb-5 main-pull" style="max-width: 860px;">
+    <div class="card glass shadow-lg">
+      <div class="card-header bg-transparent p-3">
+        <ul class="nav nav-pills" id="tabs" role="tablist">
+          <li class="nav-item" role="presentation"><button class="nav-link active" id="t-voice" data-bs-toggle="tab" data-bs-target="#p-voice" type="button" role="tab" aria-controls="p-voice" aria-selected="true"><i class="bi bi-mic me-1"></i>Voice note</button></li>
+          <li class="nav-item" role="presentation"><button class="nav-link" id="t-doc" data-bs-toggle="tab" data-bs-target="#p-doc" type="button" role="tab" aria-controls="p-doc" aria-selected="false"><i class="bi bi-file-earmark-pdf me-1"></i>Course PDF</button></li>
+          <li class="nav-item" role="presentation"><button class="nav-link" id="t-hist" data-bs-toggle="tab" data-bs-target="#p-hist" type="button" role="tab" aria-controls="p-hist" aria-selected="false"><i class="bi bi-clock-history me-1"></i>History</button></li>
+        </ul>
       </div>
 
-      <div class="tab-pane fade" id="p-doc" role="tabpanel" aria-labelledby="t-doc" tabindex="0">
-        <label for="pdfFile" class="form-label fw-semibold">Course file (PDF)</label>
-        <input type="file" id="pdfFile" class="form-control" accept="application/pdf">
-        <button id="sendDoc" type="button" class="btn btn-dark mt-3" disabled>Make notes and quiz</button>
+      <div class="card-body p-4 tab-content">
+        <!-- Voice -->
+        <div class="tab-pane fade show active" id="p-voice" role="tabpanel" aria-labelledby="t-voice" tabindex="0">
+          <div class="row g-4 align-items-center">
+            <div class="col-md-5 text-center">
+              <button id="rec" type="button" class="rec-btn mb-2" aria-label="Start recording"><i class="bi bi-mic-fill"></i></button>
+              <div id="timer" class="fs-2 fw-bold">0:00</div>
+              <div class="text-body-secondary small">Tap to record, tap again to stop</div>
+            </div>
+            <div class="col-md-7">
+              <div id="zoneAudio" class="dropzone" role="button" tabindex="0">
+                <i class="bi bi-cloud-arrow-up"></i>
+                <div class="fw-semibold mt-1">Drop an audio file here</div>
+                <div class="small text-body-secondary" id="audioName">or click to browse</div>
+              </div>
+              <input type="file" id="audioFile" class="d-none" accept="audio/*">
+            </div>
+          </div>
+          <audio id="player" class="w-100 mt-4" controls hidden></audio>
+          <button id="sendVoice" type="button" class="btn btn-dark btn-lg mt-4" disabled><i class="bi bi-check2-circle me-2"></i>Create task</button>
+        </div>
+
+        <!-- PDF -->
+        <div class="tab-pane fade" id="p-doc" role="tabpanel" aria-labelledby="t-doc" tabindex="0">
+          <div id="zoneDoc" class="dropzone" role="button" tabindex="0">
+            <i class="bi bi-file-earmark-pdf"></i>
+            <div class="fw-semibold mt-1">Drop your course PDF here</div>
+            <div class="small text-body-secondary" id="docName">or click to browse</div>
+          </div>
+          <input type="file" id="pdfFile" class="d-none" accept="application/pdf">
+          <button id="sendDoc" type="button" class="btn btn-dark btn-lg mt-4" disabled><i class="bi bi-magic me-2"></i>Make notes and quiz</button>
+        </div>
+
+        <!-- History -->
+        <div class="tab-pane fade" id="p-hist" role="tabpanel" aria-labelledby="t-hist" tabindex="0">
+          <div class="row g-3 mb-4 text-center">
+            <div class="col-4"><div class="stat"><div class="stat-n" id="statTasks">0</div><div class="small text-body-secondary">Tasks</div></div></div>
+            <div class="col-4"><div class="stat"><div class="stat-n" id="statQuiz">0</div><div class="small text-body-secondary">Quizzes</div></div></div>
+            <div class="col-4"><div class="stat"><div class="stat-n" id="statBest">-</div><div class="small text-body-secondary">Best score</div></div></div>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead><tr><th>Date</th><th>Type</th><th>Title</th><th>Result</th></tr></thead>
+              <tbody id="histBody"></tbody>
+            </table>
+          </div>
+          <p id="histEmpty" class="text-body-secondary text-center my-3">Nothing here yet. Create a task or take a quiz.</p>
+          <button id="clearHist" type="button" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i>Clear history</button>
+        </div>
       </div>
     </div>
 
     <div id="status" class="mt-4" role="status"></div>
-    <div id="result" class="mt-2"></div>
+    <div id="result" class="mt-3"></div>
+    <p class="text-center text-body-secondary small mt-5 mb-0">Built with HTML, CSS, JavaScript, Bootstrap and n8n.</p>
   </main>
+
+  <!-- Settings -->
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="settings" aria-labelledby="settingsLabel">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title" id="settingsLabel">Settings</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div class="form-check form-switch mb-4">
+        <input class="form-check-input" type="checkbox" role="switch" id="demo">
+        <label class="form-check-label fw-semibold" for="demo">Demo mode</label>
+        <div class="form-text">Shows sample results without calling n8n. Turn it off to use your real workflow.</div>
+      </div>
+      <label for="url" class="form-label fw-semibold">n8n webhook URL</label>
+      <input id="url" type="url" class="form-control" placeholder="http://localhost:5678/webhook-test/web-bot">
+      <div class="form-text">Use the <code>webhook-test</code> URL while building and <code>webhook</code> when the workflow is active.</div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="app.js"></script>
