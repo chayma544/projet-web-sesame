@@ -41,7 +41,7 @@
   // ---------- Settings ----------
   const urlIn = $('url'), demoSw = $('demo');
   urlIn.value = store.get('url', ''); demoSw.checked = store.get('demo', true);
-  urlIn.addEventListener('change', () => store.set('url', urlIn.value.trim()));
+  urlIn.addEventListener('input', () => store.set('url', urlIn.value.trim()));
   demoSw.addEventListener('change', () => { store.set('demo', demoSw.checked); toast(demoSw.checked ? 'Demo mode on' : 'Using your n8n workflow'); });
 
   $('tabs').addEventListener('shown.bs.tab', () => { statusBox.replaceChildren(); result.replaceChildren(); });
@@ -114,7 +114,8 @@
 
   // ---------- Send to n8n (or demo) ----------
   async function run(type, file, btn) {
-    const url = urlIn.value.trim(), demo = demoSw.checked || !url;
+    const url = urlIn.value.trim(), demo = demoSw.checked;
+    if (!demo && !url) { showError('Demo mode is off but no n8n URL is set. Open Settings and paste your webhook URL.'); return; }
     btn.disabled = true; result.replaceChildren();
     const stop = loading(type);
     try {
