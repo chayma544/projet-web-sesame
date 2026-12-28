@@ -1,0 +1,573 @@
+{
+  "name": "Web assistant (Groq)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1. INTAKE\nReceives the upload from the web page and routes it by type.",
+        "height": 360,
+        "width": 520,
+        "color": 4
+      },
+      "id": "e13a2b92-7f29-40bb-ab48-d86996d8e22c",
+      "name": "Note intake",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        800,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. VOICE TO TASK\nAudio > text (Groq Whisper) > structured task.",
+        "height": 360,
+        "width": 700,
+        "color": 5
+      },
+      "id": "4cda6756-35a2-4c3f-b3a2-1c38a64aea3f",
+      "name": "Note voice",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. STUDY BUDDY\nPDF > notes + quiz (Groq chat models).",
+        "height": 360,
+        "width": 1280,
+        "color": 6
+      },
+      "id": "ec76e76e-e931-4cc1-9801-21205678d6c6",
+      "name": "Note study",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        1248
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "web-bot",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "46dd53fe-3846-48dc-9181-d31ad3bd34a3",
+      "name": "Receive upload",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        848,
+        1136
+      ],
+      "webhookId": "web-bot-0001"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-voice",
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "voice",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "voice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-doc",
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "document",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "document"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "099939cc-00f9-4f02-877e-81240f32ef85",
+      "name": "Route by type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1088,
+        1136
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/audio/transcriptions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "whisper-large-v3-turbo"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1be90c4c-c5c9-4385-8aa1-fe6eb6e649c9",
+      "name": "Transcribe audio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        880
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "EKVzbgenpKC4GDWg",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Extract a task from this voice note. Today is {{ $now.toISODate() }}. Return title, due_date (YYYY-MM-DD, or null if none) and priority (1 = low, 4 = urgent).\nNote: {{ $json.text }}",
+        "hasOutputParser": true
+      },
+      "id": "4529e390-eb31-4b4f-b822-8e9831f02b0c",
+      "name": "Task chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1568,
+        880
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "88ca9112-5f38-4b7a-b590-3f2705990bbc",
+      "name": "Task model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1552,
+        1056
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "MhTxMK7tjPpAnhyf",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"title\": \"Buy milk\",\n  \"due_date\": \"2026-12-30\",\n  \"priority\": 2\n}"
+      },
+      "id": "46ea52dc-2329-4d8a-9a8b-d912d2628863",
+      "name": "Task parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1712,
+        1056
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { title: $json.output.title, due_date: $json.output.due_date, priority: $json.output.priority } }}",
+        "options": {}
+      },
+      "id": "f412dbd3-9de5-4a30-812a-2625c0ba490a",
+      "name": "Respond: task",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "file",
+        "options": {}
+      },
+      "id": "5cb07fff-e983-48fe-8d34-6250923c94ec",
+      "name": "Extract PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write clear study notes from this course text. Use plain text with these short headings: SUMMARY, KEY CONCEPTS, DEFINITIONS, EXAMPLES. Do not use markdown symbols.\n\nText:\n{{ $json.text.slice(0, 8000) }}"
+      },
+      "id": "74b50e0d-f0a2-437d-9608-d12ba1a71401",
+      "name": "Notes chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1568,
+        1360
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "6a321637-d3ab-4620-ad4d-a6463aa1e6ff",
+      "name": "Notes model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        1536
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "MhTxMK7tjPpAnhyf",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write 8 multiple-choice questions with exactly 4 options each, based on this course text. correct_index is the 0-based position of the right option. Add a one-sentence explanation for each.\n\nText:\n{{ $('Extract PDF').item.json.text.slice(0, 8000) }}",
+        "hasOutputParser": true
+      },
+      "id": "19e5dcae-5014-413e-b646-29837804326e",
+      "name": "Quiz chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1824,
+        1360
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "2c824a32-127d-4c1f-be3b-6573af4b3116",
+      "name": "Quiz model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1808,
+        1536
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "MhTxMK7tjPpAnhyf",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"quiz\": [\n    {\n      \"question\": \"What is X?\",\n      \"options\": [\"A\", \"B\", \"C\", \"D\"],\n      \"correct_index\": 1,\n      \"explanation\": \"Because...\"\n    }\n  ]\n}"
+      },
+      "id": "823133f9-aa37-4c12-91b7-dbfd7a09c5a7",
+      "name": "Quiz parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1968,
+        1536
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const quiz = ($input.first().json.output.quiz || []).filter(q =>\n  q.question && Array.isArray(q.options) && q.options.length >= 2 &&\n  Number.isInteger(q.correct_index) && q.correct_index >= 0 && q.correct_index < q.options.length\n);\nreturn [{ json: { quiz } }];"
+      },
+      "id": "4c9d2292-3d22-482b-a59c-6014674aee04",
+      "name": "Validate quiz",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { notes: $('Notes chain').item.json.text, quiz: $json.quiz } }}",
+        "options": {}
+      },
+      "id": "4959992c-b3fd-4ff5-8ace-c09520f5b8ff",
+      "name": "Respond: study",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2320,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'Send a PDF or an audio file.' } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "4705cae7-a07b-436f-8247-78aa094ba889",
+      "name": "Respond: error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1328,
+        1712
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive upload": {
+      "main": [
+        [
+          {
+            "node": "Route by type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by type": {
+      "main": [
+        [
+          {
+            "node": "Transcribe audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe audio": {
+      "main": [
+        [
+          {
+            "node": "Task chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Task chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Task chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task chain": {
+      "main": [
+        [
+          {
+            "node": "Respond: task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF": {
+      "main": [
+        [
+          {
+            "node": "Notes chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notes model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Notes chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notes chain": {
+      "main": [
+        [
+          {
+            "node": "Quiz chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quiz model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Quiz chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quiz parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Quiz chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quiz chain": {
+      "main": [
+        [
+          {
+            "node": "Validate quiz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate quiz": {
+      "main": [
+        [
+          {
+            "node": "Respond: study",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f3f0499a-760d-40fe-a107-97755fa95c2e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1e1d090815b094f8144d94df1f99cbf00d62507357df5b2607677d3cccd5c09c"
+  },
+  "nodeGroups": [],
+  "id": "soOYsozpkIMB0kOM",
+  "tags": []
+}
