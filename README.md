@@ -27,7 +27,7 @@ Browser  <------------------ JSON response ---------+
 projet web sesame/
 ├── README.md
 ├── TASKS.md                            Work list for the team
-├── web-assistant-workflow-groq.json    n8n workflow (import it into n8n)
+├── n8n.json
 └── docs/                               Web interface (also served by GitHub Pages)
     ├── index.html
     ├── style.css
@@ -43,7 +43,7 @@ Create one at https://console.groq.com/keys. Never commit your key to this repos
 ### 2. Import the workflow into n8n
 
 1. In n8n, create a new workflow.
-2. Open the menu (three dots) and choose **Import from URL**, then paste the raw link to `web-assistant-workflow-groq.json`. You can also copy the file contents and press `Ctrl+V` on the canvas.
+2. Open the menu (three dots), and choose **Import from URL**, then paste the raw link to `web-assistant-workflow-groq.json`. You can also copy the file contents and press `Ctrl+V` on the canvas.
 3. Add two credentials:
    - **Transcribe audio** node: a **Bearer Auth** credential. Paste your Groq key in **Token**, without the word `Bearer`.
    - **Task model**, **Notes model** and **Quiz model** nodes: a **Groq** credential with the same key.
