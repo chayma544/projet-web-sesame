@@ -41,8 +41,9 @@
   // ---------- Settings ----------
   const urlIn = $('url'), demoSw = $('demo');
   urlIn.value = store.get('url', ''); demoSw.checked = store.get('demo', true);
+  $('demoNote').hidden = !demoSw.checked;
   urlIn.addEventListener('input', () => store.set('url', urlIn.value.trim()));
-  demoSw.addEventListener('change', () => { store.set('demo', demoSw.checked); toast(demoSw.checked ? 'Demo mode on' : 'Using your n8n workflow'); });
+  demoSw.addEventListener('change', () => { store.set('demo', demoSw.checked); $('demoNote').hidden = !demoSw.checked; toast(demoSw.checked ? 'Demo mode on' : 'Using your n8n workflow'); });
 
   $('tabs').addEventListener('shown.bs.tab', () => { statusBox.replaceChildren(); result.replaceChildren(); });
 
@@ -80,20 +81,34 @@
   });
 
   // ---------- Recording ----------
+  let recBusy = false; // true while the microphone is opening or closing
+  function recButton(on, label) {
+    const btn = $('rec');
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-label', label);
+    btn.replaceChildren(icon(on ? 'stop-fill' : 'mic-fill'));
+  }
   $('rec').addEventListener('click', async () => {
-    if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+    if (recBusy) return;
+    if (recorder && recorder.state === 'recording') { // second click: stop only
+      recBusy = true; clearInterval(tick); recorder.stop(); return;
+    }
+    recBusy = true;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       recorder = new MediaRecorder(stream); chunks = []; secs = 0; $('timer').textContent = '0:00';
       recorder.ondataavailable = e => chunks.push(e.data);
       recorder.onstop = () => {
         clearInterval(tick); stream.getTracks().forEach(t => t.stop());
-        $('rec').classList.remove('on'); $('rec').setAttribute('aria-label', 'Start recording');
+        recButton(false, 'Record again');
         setAudio(new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }));
+        recBusy = false;
       };
-      recorder.start(); $('rec').classList.add('on'); $('rec').setAttribute('aria-label', 'Stop recording');
+      recorder.start(); recButton(true, 'Stop recording');
+      clearInterval(tick);
       tick = setInterval(() => { secs++; $('timer').textContent = fmt(secs); }, 1000);
-    } catch (e) { toast('Microphone blocked. Allow it in your browser or upload an audio file.', 'danger'); }
+      recBusy = false;
+    } catch (e) { recBusy = false; toast('Microphone blocked. Allow it in your browser or upload an audio file.', 'danger'); }
   });
 
   // ---------- Loading and errors ----------
@@ -134,6 +149,7 @@
       stop();
       if (demo) toast('Demo mode: showing sample results', 'secondary');
       type === 'voice' ? showTask(data) : showStudy(data, file.name || 'Course');
+      result.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) {
       stop();
       showError(e.message.startsWith('n8n') ? e.message : 'Could not reach n8n. Check the URL in Settings and the Webhook node CORS option (Allowed Origins).');
@@ -198,7 +214,7 @@
 
     function finish() {
       const pct = right / quiz.length;
-      const msg = pct >= 0.8 ? 'Excellent work!' : pct >= 0.5 ? 'Good job. Review the ones you missed.' : 'Keep going. Re-read the notes and try again.';
+      const msg = pct >= 0.8 ? 'Amazing work! 🎉' : pct >= 0.5 ? 'Nice job! Take a quick look at the ones you missed 💪' : 'Good try! Read the notes once more, then have another go 🌱';
       const retry = el('button', undefined, 'btn btn-dark mt-2'); retry.type = 'button';
       retry.append(icon('arrow-repeat me-1'), document.createTextNode('Try again'));
       retry.addEventListener('click', () => renderQuiz(box, quiz, name));

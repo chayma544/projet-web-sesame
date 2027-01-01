@@ -8,13 +8,13 @@
         "width": 520,
         "color": 4
       },
-      "id": "e13a2b92-7f29-40bb-ab48-d86996d8e22c",
+      "id": "9c07fff1-c595-429f-a1c5-1226c639171b",
       "name": "Note intake",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        800,
-        960
+        0,
+        192
       ]
     },
     {
@@ -24,13 +24,13 @@
         "width": 700,
         "color": 5
       },
-      "id": "4cda6756-35a2-4c3f-b3a2-1c38a64aea3f",
+      "id": "11abff75-b0bf-41c3-84ff-66c250c7ca35",
       "name": "Note voice",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1280,
-        768
+        480,
+        0
       ]
     },
     {
@@ -40,13 +40,13 @@
         "width": 1280,
         "color": 6
       },
-      "id": "ec76e76e-e931-4cc1-9801-21205678d6c6",
+      "id": "2e3fdd73-86d7-4b31-a5af-4f2a839eabab",
       "name": "Note study",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1280,
-        1248
+        480,
+        480
       ]
     },
     {
@@ -58,15 +58,15 @@
           "allowedOrigins": "*"
         }
       },
-      "id": "46dd53fe-3846-48dc-9181-d31ad3bd34a3",
+      "id": "d8d96fa9-633e-495e-af99-73f14f2836ef",
       "name": "Receive upload",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        848,
-        1136
+        48,
+        368
       ],
-      "webhookId": "web-bot-0001"
+      "webhookId": "665d62a2-865c-43cb-a65f-375e6da6c5d4"
     },
     {
       "parameters": {
@@ -126,13 +126,13 @@
           "fallbackOutput": "extra"
         }
       },
-      "id": "099939cc-00f9-4f02-877e-81240f32ef85",
+      "id": "8b867357-d830-43bd-ae25-4cb1cae9215f",
       "name": "Route by type",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        1088,
-        1136
+        288,
+        368
       ]
     },
     {
@@ -158,20 +158,20 @@
         },
         "options": {}
       },
-      "id": "1be90c4c-c5c9-4385-8aa1-fe6eb6e649c9",
+      "id": "971baab1-9d85-4f0d-b0a2-4c95228d9798",
       "name": "Transcribe audio",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1328,
-        880
+        528,
+        112
       ],
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 3000,
       "credentials": {
         "httpBearerAuth": {
-          "id": "EKVzbgenpKC4GDWg",
+          "id": "j26ZqFcwwGwJ8HYl",
           "name": "Bearer Auth account"
         }
       }
@@ -179,16 +179,16 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Extract a task from this voice note. Today is {{ $now.toISODate() }}. Return title, due_date (YYYY-MM-DD, or null if none) and priority (1 = low, 4 = urgent).\nNote: {{ $json.text }}",
+        "text": "=Extract a task from this voice note. Today is {{ $now.toFormat('cccc yyyy-MM-dd') }}.\nUpcoming days: {{ [1,2,3,4,5,6,7].map(i => $now.plus({ days: i }).toFormat('cccc yyyy-MM-dd')).join(', ') }}.\nFor \"tomorrow\" or a weekday name such as \"next Friday\", copy the matching date from the upcoming days. Do not calculate it yourself.\nReturn title, due_date (YYYY-MM-DD, or null if none) and priority (1 = low, 4 = urgent).\nNote: {{ $json.text }}",
         "hasOutputParser": true
       },
-      "id": "4529e390-eb31-4b4f-b822-8e9831f02b0c",
+      "id": "cc4df287-eeaf-4af5-a695-3efc0d2f4980",
       "name": "Task chain",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.5,
       "position": [
-        1568,
-        880
+        768,
+        112
       ],
       "retryOnFail": true,
       "maxTries": 4,
@@ -201,17 +201,17 @@
           "temperature": 0.2
         }
       },
-      "id": "88ca9112-5f38-4b7a-b590-3f2705990bbc",
+      "id": "295e2741-7dcf-4d39-94d1-aaca0baae54d",
       "name": "Task model",
       "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
       "typeVersion": 1,
       "position": [
-        1552,
-        1056
+        752,
+        288
       ],
       "credentials": {
         "groqApi": {
-          "id": "MhTxMK7tjPpAnhyf",
+          "id": "12wPOZLq7uWsDjNE",
           "name": "Groq account"
         }
       }
@@ -220,13 +220,13 @@
       "parameters": {
         "jsonSchemaExample": "{\n  \"title\": \"Buy milk\",\n  \"due_date\": \"2026-12-30\",\n  \"priority\": 2\n}"
       },
-      "id": "46ea52dc-2329-4d8a-9a8b-d912d2628863",
+      "id": "3aa03c09-0774-494a-9695-4a84f48ca8e2",
       "name": "Task parser",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        1712,
-        1056
+        912,
+        288
       ]
     },
     {
@@ -235,13 +235,13 @@
         "responseBody": "={{ { title: $json.output.title, due_date: $json.output.due_date, priority: $json.output.priority } }}",
         "options": {}
       },
-      "id": "f412dbd3-9de5-4a30-812a-2625c0ba490a",
+      "id": "4c3109ec-a544-4d4e-97b3-1a3cb9326d42",
       "name": "Respond: task",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1840,
-        880
+        1040,
+        112
       ]
     },
     {
@@ -250,13 +250,13 @@
         "binaryPropertyName": "file",
         "options": {}
       },
-      "id": "5cb07fff-e983-48fe-8d34-6250923c94ec",
+      "id": "c89fb68a-df9c-4d91-9acd-893061e3023e",
       "name": "Extract PDF",
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        1328,
-        1360
+        528,
+        592
       ]
     },
     {
@@ -264,13 +264,13 @@
         "promptType": "define",
         "text": "=Write clear study notes from this course text. Use plain text with these short headings: SUMMARY, KEY CONCEPTS, DEFINITIONS, EXAMPLES. Do not use markdown symbols.\n\nText:\n{{ $json.text.slice(0, 8000) }}"
       },
-      "id": "74b50e0d-f0a2-437d-9608-d12ba1a71401",
+      "id": "0403d41d-c9a6-40d4-9477-70f8c4b48f45",
       "name": "Notes chain",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.5,
       "position": [
-        1568,
-        1360
+        768,
+        592
       ],
       "retryOnFail": true,
       "maxTries": 4,
@@ -283,17 +283,17 @@
           "temperature": 0.3
         }
       },
-      "id": "6a321637-d3ab-4620-ad4d-a6463aa1e6ff",
+      "id": "d06d6f81-7c15-40ff-b812-cd017b32baf3",
       "name": "Notes model",
       "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
       "typeVersion": 1,
       "position": [
-        1568,
-        1536
+        768,
+        768
       ],
       "credentials": {
         "groqApi": {
-          "id": "MhTxMK7tjPpAnhyf",
+          "id": "12wPOZLq7uWsDjNE",
           "name": "Groq account"
         }
       }
@@ -304,13 +304,13 @@
         "text": "=Write 8 multiple-choice questions with exactly 4 options each, based on this course text. correct_index is the 0-based position of the right option. Add a one-sentence explanation for each.\n\nText:\n{{ $('Extract PDF').item.json.text.slice(0, 8000) }}",
         "hasOutputParser": true
       },
-      "id": "19e5dcae-5014-413e-b646-29837804326e",
+      "id": "889b1d0c-f76e-47a3-ae39-20d08ef115f3",
       "name": "Quiz chain",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.5,
       "position": [
-        1824,
-        1360
+        1024,
+        592
       ],
       "retryOnFail": true,
       "maxTries": 4,
@@ -323,17 +323,17 @@
           "temperature": 0.3
         }
       },
-      "id": "2c824a32-127d-4c1f-be3b-6573af4b3116",
+      "id": "edd95125-99fa-4b1d-9a3a-694e8fa2c1d3",
       "name": "Quiz model",
       "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
       "typeVersion": 1,
       "position": [
-        1808,
-        1536
+        1008,
+        768
       ],
       "credentials": {
         "groqApi": {
-          "id": "MhTxMK7tjPpAnhyf",
+          "id": "12wPOZLq7uWsDjNE",
           "name": "Groq account"
         }
       }
@@ -342,26 +342,26 @@
       "parameters": {
         "jsonSchemaExample": "{\n  \"quiz\": [\n    {\n      \"question\": \"What is X?\",\n      \"options\": [\"A\", \"B\", \"C\", \"D\"],\n      \"correct_index\": 1,\n      \"explanation\": \"Because...\"\n    }\n  ]\n}"
       },
-      "id": "823133f9-aa37-4c12-91b7-dbfd7a09c5a7",
+      "id": "b909b375-fca6-4ee0-883a-56ac4cc59254",
       "name": "Quiz parser",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        1968,
-        1536
+        1168,
+        768
       ]
     },
     {
       "parameters": {
         "jsCode": "const quiz = ($input.first().json.output.quiz || []).filter(q =>\n  q.question && Array.isArray(q.options) && q.options.length >= 2 &&\n  Number.isInteger(q.correct_index) && q.correct_index >= 0 && q.correct_index < q.options.length\n);\nreturn [{ json: { quiz } }];"
       },
-      "id": "4c9d2292-3d22-482b-a59c-6014674aee04",
+      "id": "eb12cb24-cecd-49de-8d9c-2b4c057146ad",
       "name": "Validate quiz",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2080,
-        1360
+        1280,
+        592
       ]
     },
     {
@@ -370,13 +370,13 @@
         "responseBody": "={{ { notes: $('Notes chain').item.json.text, quiz: $json.quiz } }}",
         "options": {}
       },
-      "id": "4959992c-b3fd-4ff5-8ace-c09520f5b8ff",
+      "id": "32fb034d-455d-4a7a-b557-4c841717e239",
       "name": "Respond: study",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        2320,
-        1360
+        1520,
+        592
       ]
     },
     {
@@ -387,13 +387,13 @@
           "responseCode": 400
         }
       },
-      "id": "4705cae7-a07b-436f-8247-78aa094ba889",
+      "id": "6ba2245c-d6a3-496e-923e-7fea5cb78ef7",
       "name": "Respond: error",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1328,
-        1712
+        528,
+        944
       ]
     }
   ],
@@ -557,17 +557,17 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "f3f0499a-760d-40fe-a107-97755fa95c2e",
+  "versionId": "03990580-1624-4cf4-a035-038f6047cebc",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "1e1d090815b094f8144d94df1f99cbf00d62507357df5b2607677d3cccd5c09c"
+    "instanceId": "536b8cba2f4815eb71857c6876937f7680d8d0798e70fc81d5808f248fa34773"
   },
   "nodeGroups": [],
-  "id": "soOYsozpkIMB0kOM",
+  "id": "YheiOj8HKI4RXelg",
   "tags": []
 }
